@@ -17,7 +17,16 @@ public static class DataExtensions
     public static void AddGameStoreDb(this WebApplicationBuilder builder)
     {
         var connString = builder.Configuration.GetConnectionString("GameStore");
-        builder.Services.AddSqlite<GameStoreContext>(
+
+        //DbContect has a Scoped service lifetime because:
+        //1. It ensures that a new instance of DbContext is created per request
+        //2. DB connections are a limited and expensive resource
+        //3. DbContext is not thread-safe. Scoped avoids to concurrency issues
+        //4. Makes is easier to manage transactions and ensure data consistency
+        //5. Resusing a DbContext instance can lead to increased memory usa
+
+        builder.Services.AddScoped<GameStoreContext>(); 
+        builder.Services.AddSqlite<GameStoreContext>( //chamda sqlite do tipo GameStoreContext
             connString,
             optionsAction: options => options.UseSeeding((context, _) =>
             {
