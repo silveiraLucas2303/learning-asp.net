@@ -1,16 +1,15 @@
 using GameStore.Api.Data;
-using GameStore.Api.Dtos;
 using GameStore.Api.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddValidation();
-
-var connString = "Data Source=GameStore.db";
-builder.Services.AddSqlite<GameStoreContext>(connString);
+builder.AddGameStoreDb();
 
 var app = builder.Build();
 
 app.MapGamesEndpoints();
+
+app.MigrateDb(); //metodo que inicia nosso banco a cada vez que o projeto é iniciado
 
 app.Run();
